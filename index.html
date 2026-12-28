@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#17251f">
+<link rel="icon" href="data:,">
+<title>Wildlight — A Tiny Open World</title>
+<style>
+:root{color-scheme:dark;--ink:#f4f2e8;--muted:#b9c5b7;--glass:rgba(19,34,29,.82);--line:rgba(230,239,216,.16);--gold:#f6ce73;--mint:#a9e1b0}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#17251f;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}body{touch-action:none}canvas{display:block}#game{position:fixed;inset:0;width:100%;height:100%}
+.topbar{position:fixed;z-index:2;left:22px;right:22px;top:20px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}.brand,.panel,.quest,.hint,.mini-wrap,.touch-controls{pointer-events:auto}.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#ffe69a,#dcae50);box-shadow:0 8px 28px #0005;color:#334430;font-size:23px}.brand-copy{line-height:1}.eyebrow{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:#d4c58f;margin-bottom:6px}.brand-name{font-family:Georgia,serif;font-size:21px;letter-spacing:.03em}.stats{display:flex;gap:9px}.panel{background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 12px 35px #07100c55;border-radius:16px}.stat{min-width:116px;padding:10px 14px;display:flex;gap:10px;align-items:center}.stat-icon{font-size:17px;color:var(--gold)}.stat-label{font-size:9px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase}.stat-value{font-size:15px;font-weight:650;margin-top:3px;font-variant-numeric:tabular-nums}
+.quest{position:fixed;top:21px;left:50%;transform:translateX(-50%);width:min(390px,38vw);text-align:center;padding:13px 20px 12px;background:linear-gradient(110deg,rgba(24,42,34,.9),rgba(33,49,35,.82));border:1px solid rgba(244,216,143,.23);border-radius:16px;box-shadow:0 12px 35px #07100c55;backdrop-filter:blur(14px)}.quest-kicker{color:var(--gold);text-transform:uppercase;letter-spacing:.2em;font-size:9px}.quest-title{font-family:Georgia,serif;font-size:17px;margin:3px 0 8px}.progress-track{height:4px;border-radius:5px;background:#ffffff1e;overflow:hidden}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#b4df9b,#f5d477);transition:width .3s}.quest-meta{display:flex;justify-content:space-between;color:#c3cebd;font-size:10px;margin-top:6px}
+.bottom-left{position:fixed;left:22px;bottom:21px;display:flex;align-items:flex-end;gap:10px}.hint{padding:11px 14px;display:flex;gap:12px;align-items:center;color:var(--muted);font-size:11px}.key{display:inline-grid;place-items:center;min-width:23px;height:23px;padding:0 5px;margin:0 2px;border:1px solid #e4e8d748;border-bottom-width:2px;border-radius:6px;color:#f3efdf;font-size:10px}.hint-icon{font-size:17px;color:#dbd2a8}.mini-wrap{position:fixed;right:22px;bottom:21px;padding:7px;border-radius:18px;background:var(--glass);border:1px solid var(--line);box-shadow:0 12px 35px #07100c55}.mini-head{display:flex;justify-content:space-between;align-items:center;padding:3px 5px 7px;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}.mini-head span:last-child{color:#d7c783}.mini-map{width:150px;height:150px;border-radius:11px;background:#20382c}
+.toast{position:fixed;top:112px;left:50%;transform:translate(-50%,-10px);padding:10px 18px;border-radius:30px;background:#15281fe8;border:1px solid #f2d58077;color:#f7dfa0;font-size:12px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}.overlay{position:fixed;inset:0;z-index:5;display:none;place-items:center;background:#101b17a8;backdrop-filter:blur(6px)}.overlay.show{display:grid}.modal{width:min(440px,calc(100vw - 36px));padding:38px 34px;text-align:center;border-radius:25px;background:linear-gradient(145deg,#253d31,#17291f);border:1px solid #f1d4826b;box-shadow:0 28px 90px #0009}.modal-icon{font-size:42px;color:var(--gold)}.modal h1{font:36px Georgia,serif;margin:9px 0}.modal p{color:#c7d1c3;line-height:1.6;font-size:14px}.button{margin-top:19px;padding:12px 23px;border:0;border-radius:30px;background:#f0cf7b;color:#233528;font:700 12px system-ui;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}.button:hover{background:#ffe29a;transform:translateY(-1px)}.touch-controls{position:fixed;inset:auto 0 0;display:none;justify-content:space-between;align-items:end;padding:16px 18px max(18px,env(safe-area-inset-bottom));pointer-events:none}.pad{width:132px;height:132px;position:relative;pointer-events:auto;touch-action:none}.pad-base,.pad-knob{position:absolute;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%)}.pad-base{width:120px;height:120px;background:#14251ec9;border:1px solid #dce8cd44;box-shadow:0 8px 22px #0004}.pad-base:before,.pad-base:after{content:"";position:absolute;background:#dce8cd26}.pad-base:before{width:1px;height:70%;left:50%;top:15%}.pad-base:after{height:1px;width:70%;top:50%;left:15%}.pad-knob{width:43px;height:43px;background:#e4cf8a;border:2px solid #fff8;box-shadow:0 3px 10px #0006}.sprint{pointer-events:auto;width:68px;height:68px;border-radius:50%;border:1px solid #eadb9a66;background:#20382cdd;color:#f2e4ad;font-size:10px;font-weight:700;letter-spacing:.08em;touch-action:none}.sprint.active{background:#d6b75e;color:#213026}
+@media(max-width:760px){.topbar{left:13px;right:13px;top:max(13px,env(safe-area-inset-top));}.brand{gap:8px}.brand-mark{width:34px;height:34px;border-radius:11px;font-size:19px}.eyebrow{font-size:8px;margin-bottom:4px}.brand-name{font-size:17px}.stats{gap:5px}.stat{min-width:76px;padding:8px}.stat-icon{display:none}.stat-label{font-size:8px}.stat-value{font-size:13px}.quest{top:64px;width:min(330px,75vw);padding:9px 13px}.quest-title{font-size:14px;margin:2px 0 6px}.quest-kicker{font-size:8px}.quest-meta{font-size:9px}.mini-wrap{right:13px;bottom:104px;padding:5px}.mini-map{width:104px;height:104px}.mini-head{font-size:8px;padding:2px 3px 5px}.bottom-left{left:13px;bottom:14px}.hint{display:none}.touch-controls{display:flex}.toast{top:124px;font-size:11px;white-space:nowrap}.overlay{padding-bottom:10vh}}
+@media(min-width:761px) and (max-width:1000px){.quest{width:320px}.mini-map{width:125px;height:125px}}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Wildlight game world"></canvas>
+<div class="topbar">
+  <div class="brand"><div class="brand-mark">✦</div><div class="brand-copy"><div class="eyebrow">A tiny open world</div><div class="brand-name">WILDLIGHT</div></div></div>
+  <div class="stats">
+    <div class="panel stat"><div class="stat-icon">✧</div><div><div class="stat-label">Moonshards</div><div class="stat-value"><span id="count">0</span> <span style="color:#8e9c8d">/ 8</span></div></div></div>
+    <div class="panel stat"><div class="stat-icon">⌖</div><div><div class="stat-label">Coordinates</div><div class="stat-value" id="coords">0, 0</div></div></div>
+  </div>
+</div>
+<section class="quest" aria-live="polite"><div class="quest-kicker">Your little quest</div><div class="quest-title" id="questTitle">Gather moonshards for the old beacon</div><div class="progress-track"><div class="progress-fill" id="progress"></div></div><div class="quest-meta"><span id="questHint">Seek their soft blue glow</span><span id="progressText">0 / 8</span></div></section>
+<div class="bottom-left"><div class="panel hint"><span class="hint-icon">✧</span><span><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> / <span class="key">↑</span><span class="key">←</span><span class="key">↓</span><span class="key">→</span> explore &nbsp;·&nbsp; <span class="key">Shift</span> sprint</span></div></div>
+<div class="mini-wrap"><div class="mini-head"><span>Field map</span><span>✦ beacon</span></div><canvas class="mini-map" id="minimap" width="300" height="300" aria-label="Minimap"></canvas></div>
+<div class="toast" id="toast">A moonshard found ✦</div>
+<div class="touch-controls"><div class="pad" id="pad"><div class="pad-base"></div><div class="pad-knob" id="knob"></div></div><button class="sprint" id="sprint">SPRINT</button></div>
+<div class="overlay" id="overlay"><div class="modal"><div class="modal-icon">✦</div><h1>Light returns.</h1><p>The old beacon hums awake, sending a warm golden glow through the wilds. You found your way home.</p><button class="button" id="again">Wander again</button></div></div>
+<script>
+(() => {
+  const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
+  const mini = document.getElementById('minimap'), mctx = mini.getContext('2d');
+  const TILE = 32, CHUNK = 12, NEED = 8;
+  const chunks = new Map(), collected = new Set(), keys = Object.create(null);
+  const player = { x: 0, y: 0, speed: 188, radius: 10, shards: 0, facing: 0, bob: 0 };
+  const beacon = { x: 24 * TILE, y: -17 * TILE };
+  const colors = { water:'#315f69', sand:'#c4a86d', grass:'#547d4d', rock:'#657067' };
+  let vw=innerWidth, vh=innerHeight, dpr=1, last=performance.now(), toastTimer=0, won=false;
+  let stick={x:0,y:0}, touchSprint=false;
+  function resize(){ dpr=Math.min(devicePixelRatio||1,2); vw=innerWidth; vh=innerHeight; canvas.width=Math.round(vw*dpr); canvas.height=Math.round(vh*dpr); canvas.style.width=vw+'px';canvas.style.height=vh+'px';ctx.setTransform(dpr,0,0,dpr,0,0); }
+  addEventListener('resize',resize); resize();
+  function hash(x,y){let n=Math.imul(x|0,374761393)+Math.imul(y|0,668265263)|0;n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967296;}
+  function smooth(t){return t*t*(3-2*t)}
+  function noise(x,y,scale){x/=scale;y/=scale;const ix=Math.floor(x),iy=Math.floor(y),fx=smooth(x-ix),fy=smooth(y-iy);const a=hash(ix,iy),b=hash(ix+1,iy),c=hash(ix,iy+1),d=hash(ix+1,iy+1);return (a+(b-a)*fx)*(1-fy)+(c+(d-c)*fx)*fy}
+  function terrain(wx,wy){
+    const broad=noise(wx+190,wy-70,16), middle=noise(wx-90,wy+230,7), fine=noise(wx,wy,3);
+    const edge=Math.hypot(wx/1.55,wy/1.28); const island= Math.max(0,Math.min(1,(61-edge)/9));
+    let h=(broad*.57+middle*.30+fine*.13)*.78+island*.29;
+    // A clearing at the starting grove and around the beacon keeps the quest fair.
+    if(Math.hypot(wx,wy)<4 || Math.hypot(wx-24,wy+17)<4) return 'grass';
+    if(edge>66) return 'water';
+    if(h<.31) return 'water'; if(h<.375) return 'sand'; if(h>.79) return 'rock'; return 'grass';
+  }
+  function getChunk(cx,cy){const key=cx+','+cy;if(chunks.has(key))return chunks.get(key);const tiles=[],props=[];
+    for(let ty=0;ty<CHUNK;ty++){const row=[];for(let tx=0;tx<CHUNK;tx++){const wx=cx*CHUNK+tx,wy=cy*CHUNK+ty,t=terrain(wx,wy);row.push(t);const r=hash(wx+703,wy-181), px=wx*TILE+TILE/2,py=wy*TILE+TILE/2;
+      if(t==='grass'&&r>.91) props.push({x:px,y:py,type:'tree',size:10+hash(wx,wy)*5});
+      else if(t==='grass'&&r<.024) {const id=wx+','+wy;if(!collected.has(id))props.push({id,x:px,y:py,type:'shard',phase:hash(wx+91,wy)*6.28});}
+      else if(t==='grass'&&r>.83&&r<.9) props.push({x:px,y:py,type:'flower',color:hash(wx-9,wy)>0.5?'#f2d58a':'#e9a9a0'});
+      else if(t==='rock'&&r>.76) props.push({x:px,y:py,type:'stone'});
+    }tiles.push(row);}const chunk={cx,cy,tiles,props};chunks.set(key,chunk);return chunk;
+  }
+  function tileAt(x,y){const wx=Math.floor(x/TILE),wy=Math.floor(y/TILE),cx=Math.floor(wx/CHUNK),cy=Math.floor(wy/CHUNK);return getChunk(cx,cy).tiles[((wy%CHUNK)+CHUNK)%CHUNK][((wx%CHUNK)+CHUNK)%CHUNK];}
+  function propNear(x,y){const wx=Math.floor(x/TILE),wy=Math.floor(y/TILE);for(let ty=wy-1;ty<=wy+1;ty++)for(let tx=wx-1;tx<=wx+1;tx++){const c=getChunk(Math.floor(tx/CHUNK),Math.floor(ty/CHUNK));for(const p of c.props)if(p.type==='tree'&&Math.hypot(p.x-x,p.y-y)<player.radius+9)return true;}return false;}
+  function drawTile(x,y,type,wx,wy){const color=colors[type],v=hash(wx+20,wy-40);ctx.fillStyle=color;ctx.fillRect(x,y,TILE+1,TILE+1);
+    // softly varied ground, painterly grass flecks and shoreline stones
+    if(type==='grass'){ctx.fillStyle=v>.5?'#ffffff0a':'#142c2210';ctx.fillRect(x+4+v*16,y+5+hash(wx,wy+2)*17,2,2);if(hash(wx+6,wy+4)>.76){ctx.fillStyle='#b9ce7a24';ctx.fillRect(x+20,y+22,3,2);}}
+    else if(type==='sand'&&v>.48){ctx.fillStyle='#fff1bd25';ctx.beginPath();ctx.arc(x+7+v*17,y+9+v*10,1.4,0,Math.PI*2);ctx.fill();}
+    else if(type==='water'){const glint=hash(wx+5,wy+8);ctx.fillStyle='#c2e3d018';ctx.fillRect(x+5+glint*15,y+8+hash(wx,wy)*16,4,1);}
+    else if(type==='rock'){ctx.fillStyle='#e0e3cd16';ctx.fillRect(x+4,y+8,5,2);}
+  }
+  function drawTree(p,sx,sy){const r=p.size;ctx.fillStyle='#10271f55';ctx.beginPath();ctx.ellipse(sx+2,sy+7,r*1.2,r*.72,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#533e2c';ctx.fillRect(sx-2,sy-1,4,10);ctx.fillStyle='#294b32';ctx.beginPath();ctx.arc(sx+1,sy-4,r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#3f6940';ctx.beginPath();ctx.arc(sx-3,sy-8,r*.72,0,Math.PI*2);ctx.fill();ctx.fillStyle='#73925170';ctx.beginPath();ctx.arc(sx-6,sy-11,r*.3,0,Math.PI*2);ctx.fill();}
+  function drawProp(p,camX,camY,now){const x=p.x-camX,y=p.y-camY;
+    if(p.type==='tree')drawTree(p,x,y);
+    else if(p.type==='stone'){ctx.fillStyle='#202c2855';ctx.beginPath();ctx.ellipse(x+2,y+5,8,5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#839087';ctx.beginPath();ctx.ellipse(x,y,7,5,-.3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d9dfcf65';ctx.fillRect(x-3,y-3,4,1);}
+    else if(p.type==='flower'){ctx.fillStyle='#314b32';ctx.fillRect(x,y,1,6);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(x,y-1,2.5,0,Math.PI*2);ctx.fill();}
+    else if(p.type==='shard'){const pulse=1+Math.sin(now/360+p.phase)*.18;ctx.fillStyle='#74ddf288';ctx.beginPath();ctx.arc(x,y,10*pulse,0,Math.PI*2);ctx.fill();ctx.fillStyle='#b4f3ef';ctx.beginPath();ctx.moveTo(x,y-7*pulse);ctx.lineTo(x+5*pulse,y);ctx.lineTo(x,y+7*pulse);ctx.lineTo(x-5*pulse,y);ctx.closePath();ctx.fill();ctx.fillStyle='#effff7';ctx.fillRect(x-1,y-4,2,5);}
+  }
+  function drawBeacon(camX,camY,now){const x=beacon.x-camX,y=beacon.y-camY,near=Math.hypot(player.x-beacon.x,player.y-beacon.y)<190;const glow=1+Math.sin(now/430)*.1;ctx.save();ctx.translate(x,y);
+    ctx.fillStyle='#d9a94c20';ctx.beginPath();ctx.arc(0,0,48*glow,0,Math.PI*2);ctx.fill();ctx.fillStyle='#26392c';ctx.beginPath();ctx.ellipse(0,14,27,11,0,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#8f7950';ctx.lineWidth=7;ctx.beginPath();ctx.arc(0,-3,18,Math.PI,0);ctx.stroke();ctx.fillStyle='#b89c63';ctx.fillRect(-22,-4,5,21);ctx.fillRect(17,-4,5,21);ctx.fillStyle='#f2ce75';ctx.beginPath();ctx.arc(0,-1,near?8:6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff1bd';ctx.beginPath();ctx.arc(0,-1,3,0,Math.PI*2);ctx.fill();
+    if(player.shards<NEED){ctx.fillStyle='#fff0c4';ctx.font='10px system-ui';ctx.textAlign='center';ctx.fillText('✦ '+player.shards+'/'+NEED,0,35);}else if(near){ctx.fillStyle='#fff0c4';ctx.font='11px system-ui';ctx.textAlign='center';ctx.fillText('BEACON READY',0,39);}ctx.restore();
+  }
+  function drawPlayer(now,camX,camY){const x=player.x-camX,y=player.y-camY,b=Math.sin(player.bob)*1.5;ctx.fillStyle='#15251e66';ctx.beginPath();ctx.ellipse(x,y+9,11,5,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e9e3cb';ctx.beginPath();ctx.arc(x,y+b,player.radius,0,Math.PI*2);ctx.fill();ctx.fillStyle='#bc7650';ctx.beginPath();ctx.arc(x+Math.cos(player.facing)*4,y+b+Math.sin(player.facing)*4,3.4,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f8f1dc';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#edf0dc';ctx.beginPath();ctx.arc(x-3,y-3+b,2,0,Math.PI*2);ctx.fill();}
+  function drawMini(){const w=mini.width,h=mini.height,scale=4.2,centerX=Math.floor(player.x/TILE),centerY=Math.floor(player.y/TILE),r=Math.ceil(w/(2*scale));mctx.clearRect(0,0,w,h);
+    for(let oy=-r;oy<=r;oy++)for(let ox=-r;ox<=r;ox++){mctx.fillStyle=colors[tileAt((centerX+ox)*TILE,(centerY+oy)*TILE)];mctx.fillRect(w/2+ox*scale,h/2+oy*scale,scale+.4,scale+.4);}
+    // collected shards are absent from chunk props; only visible nearby ones are plotted.
+    const cx=Math.floor(player.x/(CHUNK*TILE)),cy=Math.floor(player.y/(CHUNK*TILE));for(let yy=cy-2;yy<=cy+2;yy++)for(let xx=cx-2;xx<=cx+2;xx++)for(const p of getChunk(xx,yy).props){if(p.type==='shard'){const x=w/2+(p.x-player.x)/TILE*scale,y=h/2+(p.y-player.y)/TILE*scale;if(x>0&&y>0&&x<w&&y<h){mctx.fillStyle='#a9f2ee';mctx.beginPath();mctx.arc(x,y,2.1,0,Math.PI*2);mctx.fill();}}}
+    const bx=w/2+(beacon.x-player.x)/TILE*scale,by=h/2+(beacon.y-player.y)/TILE*scale;if(bx>3&&by>3&&bx<w-3&&by<h-3){mctx.fillStyle='#f3cf78';mctx.beginPath();mctx.arc(bx,by,3.5,0,Math.PI*2);mctx.fill();}
+    mctx.fillStyle='#fff7df';mctx.beginPath();mctx.arc(w/2,h/2,3.4,0,Math.PI*2);mctx.fill();mctx.strokeStyle='#24382c';mctx.lineWidth=1.5;mctx.stroke();
+  }
+  function showToast(text){const el=document.getElementById('toast');el.textContent=text;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1650);}
+  function setProgress(){document.getElementById('count').textContent=player.shards;document.getElementById('progressText').textContent=player.shards+' / '+NEED;document.getElementById('progress').style.width=Math.min(player.shards/NEED*100,100)+'%';if(player.shards>=NEED){document.getElementById('questTitle').textContent='Return to the old beacon';document.getElementById('questHint').textContent='The beacon is marked on your field map';}}
+  function win(){if(won)return;won=true;document.getElementById('overlay').classList.add('show');}
+  function reset(){player.x=0;player.y=0;player.shards=0;player.bob=0;won=false;collected.clear();chunks.clear();setProgress();document.getElementById('questTitle').textContent='Gather moonshards for the old beacon';document.getElementById('questHint').textContent='Seek their soft blue glow';document.getElementById('overlay').classList.remove('show');}
+  document.getElementById('again').addEventListener('click',reset);
+  addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys[k]=true;});
+  addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+  addEventListener('blur',()=>{for(const k in keys)keys[k]=false;stick={x:0,y:0};});
+  const pad=document.getElementById('pad'),knob=document.getElementById('knob');let padPointer=null;
+  function movePad(e){const r=pad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let x=(e.clientX-cx)/47,y=(e.clientY-cy)/47,len=Math.hypot(x,y);if(len>1){x/=len;y/=len;}stick={x,y};knob.style.transform=`translate(calc(-50% + ${x*35}px),calc(-50% + ${y*35}px))`;}
+  pad.addEventListener('pointerdown',e=>{padPointer=e.pointerId;pad.setPointerCapture(e.pointerId);movePad(e);});pad.addEventListener('pointermove',e=>{if(e.pointerId===padPointer)movePad(e);});
+  function releasePad(){padPointer=null;stick={x:0,y:0};knob.style.transform='translate(-50%,-50%)';}pad.addEventListener('pointerup',releasePad);pad.addEventListener('pointercancel',releasePad);
+  const sprint=document.getElementById('sprint');sprint.addEventListener('pointerdown',e=>{e.preventDefault();touchSprint=true;sprint.classList.add('active');});['pointerup','pointercancel','pointerleave'].forEach(name=>sprint.addEventListener(name,()=>{touchSprint=false;sprint.classList.remove('active');}));
+  function frame(now){const dt=Math.min((now-last)/1000,.05);last=now;if(!won){
+      let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+stick.x,dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+stick.y;const length=Math.hypot(dx,dy);if(length>1){dx/=length;dy/=length;}
+      const moving=length>.08,sprinting=keys.shift||touchSprint,speed=player.speed*(sprinting?1.62:1);if(moving){player.facing=Math.atan2(dy,dx);player.bob+=dt*(sprinting?15:10);}
+      const nx=player.x+dx*speed*dt,ny=player.y+dy*speed*dt;
+      const canMove=(x,y)=>tileAt(x-player.radius*.55,y-player.radius*.55)!=='water'&&tileAt(x+player.radius*.55,y-player.radius*.55)!=='water'&&tileAt(x-player.radius*.55,y+player.radius*.55)!=='water'&&tileAt(x+player.radius*.55,y+player.radius*.55)!=='water'&&!propNear(x,y);
+      if(canMove(nx,player.y))player.x=nx;if(canMove(player.x,ny))player.y=ny;
+      const px=player.x/TILE,py=player.y/TILE;document.getElementById('coords').textContent=Math.round(px)+', '+Math.round(py);
+      const camX=player.x-vw/2,camY=player.y-vh/2,minX=Math.floor(camX/TILE)-1,maxX=Math.floor((camX+vw)/TILE)+1,minY=Math.floor(camY/TILE)-1,maxY=Math.floor((camY+vh)/TILE)+1;
+      ctx.clearRect(0,0,vw,vh);for(let ty=minY;ty<=maxY;ty++)for(let tx=minX;tx<=maxX;tx++)drawTile(tx*TILE-camX,ty*TILE-camY,tileAt(tx*TILE,ty*TILE),tx,ty);
+      // Draw the beacon beneath the props and the traveler, so the scene has clear depth.
+      if(beacon.x>camX-60&&beacon.x<camX+vw+60&&beacon.y>camY-60&&beacon.y<camY+vh+60)drawBeacon(camX,camY,now);
+      const firstX=Math.floor(minX/CHUNK),lastX=Math.floor(maxX/CHUNK),firstY=Math.floor(minY/CHUNK),lastY=Math.floor(maxY/CHUNK);
+      for(let cy=firstY;cy<=lastY;cy++)for(let cx=firstX;cx<=lastX;cx++){const c=getChunk(cx,cy);for(let i=c.props.length-1;i>=0;i--){const p=c.props[i];if(p.type==='shard'&&Math.hypot(p.x-player.x,p.y-player.y)<player.radius+9){collected.add(p.id);c.props.splice(i,1);player.shards++;setProgress();showToast('Moonshard gathered  ✦  '+player.shards+'/'+NEED);continue;}drawProp(p,camX,camY,now);}}
+      drawPlayer(now,camX,camY);drawMini();if(player.shards>=NEED&&Math.hypot(player.x-beacon.x,player.y-beacon.y)<38)win();
+    }requestAnimationFrame(frame);}
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
